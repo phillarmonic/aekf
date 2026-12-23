@@ -12,7 +12,14 @@ Run `go version`. AEKF requires Go 1.27 or newer, the floor declared in `go.mod`
 
 ## Install
 
-The first public release is pending, so install from a checkout:
+Download prebuilt `aekf` and `aekf-mcp` archives for Linux, macOS, or Windows (`amd64` or `arm64`) from https://github.com/phillarmonic/aekf/releases with their `SHA256SUMS` manifest, or install from the module:
+
+```sh
+go install github.com/phillarmonic/aekf/cmd/aekf@latest
+go install github.com/phillarmonic/aekf/cmd/aekf-mcp@latest
+```
+
+Or install from a checkout:
 
 ```sh
 git clone https://github.com/phillarmonic/aekf.git
@@ -20,12 +27,7 @@ cd aekf
 go install ./cmd/aekf ./cmd/aekf-mcp
 ```
 
-Make sure `$(go env GOPATH)/bin` is on `PATH`, then check `aekf --help` and `command -v aekf-mcp`. Once the module is tagged, the same binaries install with:
-
-```sh
-go install github.com/phillarmonic/aekf/cmd/aekf@latest
-go install github.com/phillarmonic/aekf/cmd/aekf-mcp@latest
-```
+Make sure `$(go env GOPATH)/bin` is on `PATH` (or the extracted binaries are), then check `aekf --help` and `command -v aekf-mcp`.
 
 You also need `shasum` (macOS) or `sha256sum` (Linux) to fingerprint cited files.
 
@@ -113,7 +115,7 @@ After restarting the MCP client, ask it to call `memory_query` with `{"documents
 - **Unauthenticated actors.** Trust tiers are advisory read-time labels from declarations in the file; there are no signatures, identity checks, or access rights. Anyone who can edit the file can claim an actor. `human-reviewed` requires an eligible independent `verifies` edge from a `human:` actor that is a declared actor, not stale, and not from the future; teams and processes never reach it. Never write `human:` verification on a person's behalf.
 - **File-level staleness.** Freshness comes from Git diffs and SHA-256 file fingerprints, not semantic analysis. A comment-only or formatting edit marks every claim citing that file stale. A citation without `@fingerprint` cannot be detected outside a Git work tree. A shallow clone missing a pinned revision makes `aekf stale` exit 1 until history is fetched. External URLs, `repo://` URIs, scope descriptors, directories, and generated artifacts are kept as pointers, not hashed.
 - **Measured accuracy.** On the 35-label hand-labelled corpus, `aekf stale` detected 5 of 6 expected-stale claims and wrongly flagged 5 expected-fresh claims as stale, all after comment-only edits; 24 of 29 expected-fresh labels stayed fresh. That is the current measurement, not a guarantee for every repository. See the Performance and Limitations pages.
-- **Single implementation and release status.** AEKF/2 has one Go implementation in this repository, no second independent implementation, no external conformance suite, and no foundation or standards body. The first public release is pending.
+- **Single implementation and release status.** AEKF/2 has one Go implementation in this repository, no second independent implementation, no external conformance suite, and no foundation or standards body. The first public release is available.
 - **Local tool, not a service.** Everything runs over files and an optional SQLite catalog. There is no hosted service. Embeddings call an OpenAI-compatible endpoint or a deterministic mock; semantic ranking is brute force until a live catalog routinely exceeds about 10,000 vectors or p95 ranking exceeds 50 ms.
 - **Readability and interchange.** Raw journals are built for appending and diffing, not prose; use `aekf render` or OKF export for readers. OKF export drops exploration and action history, questions, standalone hypotheses and decisions, summaries, next actions, custom record types, digests, file bytes, snapshot provenance, fingerprints, and per-agent journal history. Import reports dropped credibility fields, computation contracts, untyped links, skipped statuses, and repaired identifiers. See the Limitations and AEKF vs OKF pages.
 - **Not a replacement for source or Git history.** AEKF stores claims and evidence pointers; the code and Git history remain the source of truth. Existing lines are append-only; merge and compaction write new documents.

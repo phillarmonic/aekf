@@ -29,14 +29,14 @@ Read https://phillarmonic.github.io/aekf/llms.txt and set me up with AEKF.
 
 ## Install
 
-The first public release is pending. Once the module is tagged, install the CLI and MCP server:
+Prebuilt `aekf` and `aekf-mcp` archives for Linux, macOS, and Windows (`amd64` and `arm64`) are attached to each [release](https://github.com/phillarmonic/aekf/releases) with a `SHA256SUMS` manifest. Or install the CLI and MCP server with Go 1.27 or newer (the floor declared in `go.mod`):
 
 ```bash
 go install github.com/phillarmonic/aekf/cmd/aekf@latest
 go install github.com/phillarmonic/aekf/cmd/aekf-mcp@latest
 ```
 
-From a checkout in the meantime, with Go 1.27 or newer (the floor declared in `go.mod`):
+From a checkout:
 
 ```bash
 go build -o bin/aekf ./cmd/aekf

@@ -4,7 +4,7 @@
 
 version: 2.0
 
-project "aekf" version "0.1.0":
+project "aekf" version "0.1.1":
   requires tools:
     go >= "1.27"
     gosec
@@ -104,6 +104,12 @@ task "release-notes" means "Write the GitHub release body from the promoted chan
   set $release_version to "{$version without prefix 'v'}"
   run "uv run --no-project python scripts/release_notes.py --version {$release_version} --out build/release-notes.md"
   success "Release notes for {$release_version} written to build/release-notes.md"
+
+task "pack" means "Build multi-platform release archives and checksums into ./dist":
+  requires $version as string matching semver_optional_v
+  set $release_version to "{$version without prefix 'v'}"
+  run "uv run --no-project python scripts/pack_release.py --version {$release_version} --out dist"
+  success "Release archives for {$release_version} written to ./dist"
 
 task "ci" mode "ci" means "Check format, documentation, dependencies, security, builds, examples, and demos":
     step "Formatting"

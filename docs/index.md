@@ -17,13 +17,13 @@ Editing one constant in `session.go` marks the two session claims stale through 
 
 ## Install
 
-The first public release is pending. Once the module is tagged, install the CLI with Go 1.27 or newer:
+Download a prebuilt archive for Linux, macOS, or Windows (`amd64` or `arm64`) from [GitHub Releases](https://github.com/phillarmonic/aekf/releases), or install the CLI with Go 1.27 or newer:
 
 ```bash
 go install github.com/phillarmonic/aekf/cmd/aekf@latest
 ```
 
-From a checkout in the meantime, build it with `go build -o bin/aekf ./cmd/aekf`. [Get started](get-started.md) installs both binaries and walks through a journal whose claim goes stale when its cited file changes.
+From a checkout, build it with `go build -o bin/aekf ./cmd/aekf`. [Get started](get-started.md) installs both binaries and walks through a journal whose claim goes stale when its cited file changes.
 
 ## Three measured numbers
 

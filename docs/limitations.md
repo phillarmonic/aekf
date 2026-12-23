@@ -77,7 +77,7 @@ recorded. Several kinds of evidence cannot be checked that way:
 AEKF/2 has one implementation: the Go module, CLI, and MCP server in this
 repository. There is no second independent implementation, no published
 conformance suite from another party, and no foundation or standards body
-behind it. The first public release is still pending. OKF itself is also
+behind it. OKF itself is also
 pre-1.0: OKF v0.3 may introduce breaking changes in a minor version, with a
 listed consumer fallback where one exists.
 

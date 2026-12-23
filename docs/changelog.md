@@ -6,6 +6,10 @@ description: "Changes to AEKF's public module, docs, and tools."
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-23
+
+- Release tags now publish prebuilt `aekf` and `aekf-mcp` archives for Linux, macOS, and Windows on `amd64` and `arm64`. Each archive carries the stamped version and the release attaches a sorted `SHA256SUMS` manifest; `xdrun pack version=<version>` builds the same artifacts locally.
+
 ## [0.1.0] - 2026-12-23
 
 - GitHub Actions run `xdrun ci` on Linux, macOS, and Windows for pulls and pushes to `master`, deploy the documentation site from `master`, and publish a GitHub release from a `v*` tag after verification with notes taken from the promoted changelog section. `xdrun prepare-release` aligns the version sites and `xdrun release-notes` writes the release body. The module's Go floor is `1.27`, and `.gitattributes` normalizes tracked text to LF.

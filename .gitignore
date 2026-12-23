@@ -72,6 +72,7 @@ Temporary Items
 # Built AEKF binary
 /bin/
 build/
+dist/
 data/*
 !data/.gitkeep
 

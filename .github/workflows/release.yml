@@ -91,10 +91,18 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27'
+          check-latest: true
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
+      # One Ubuntu runner cross-compiles every tool for the full OS/arch
+      # matrix, writes sorted SHA256SUMS, and smoke-tests the host archive.
+      - name: Pack release binaries
+        run: uv run --no-project python scripts/pack_release.py --version "${GITHUB_REF_NAME#v}" --out dist
       # The release body is the promoted changelog section, so it says what
       # changed for someone installing it. A missing or empty section fails
       # before the release publishes. This calls the script behind
@@ -106,3 +114,8 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           body_path: build/release-notes.md
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/SHA256SUMS
+          fail_on_unmatched_files: true

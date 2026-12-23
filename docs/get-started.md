@@ -29,7 +29,7 @@ Make sure `$(go env GOPATH)/bin` is on your `PATH`, then check that the CLI answ
 aekf --help
 ```
 
-The first public release is pending. Once the module is tagged, the same binaries install from the module path:
+Prebuilt `aekf` and `aekf-mcp` archives for Linux, macOS, and Windows (`amd64` and `arm64`) are attached to [GitHub Releases](https://github.com/phillarmonic/aekf/releases) with a `SHA256SUMS` manifest. Verify the archive, extract both binaries, and put them on your `PATH`. You can also install from the module path:
 
 ```bash
 go install github.com/phillarmonic/aekf/cmd/aekf@latest

@@ -32,6 +32,7 @@ Project requires `go >= 1.27`, `gosec`, `govulncheck`, `golangci-lint`, and `uv`
 | `docs` | Run `docs-check` and `docs:build` |
 | `prepare-release` | Promote `docs/changelog.md` to a version, align `internal/version/version.go`, `pyproject.toml`, `uv.lock`, and the project version, then run `ci` |
 | `release-notes` | Write `build/release-notes.md` from the promoted changelog section for a version |
+| `pack` | Cross-compile `aekf` and `aekf-mcp` for Linux, macOS, and Windows on `amd64` and `arm64`, write archives and sorted `SHA256SUMS` into `dist/`, and smoke-test the host archive |
 | `ci` | Run formatting, docs, dependency, lint, test, security, build, example, staleness demo, hero card drift, memory-loop, and OKF round-trip checks with a verdict per step |
 | `lint` | CLI lint; `file` defaults to caphsule |
 | `parse` | CLI parse; same default file |
@@ -66,7 +67,7 @@ default branch and pin every tool version.
 | --- | --- | --- |
 | `ci.yml` | Pushes to `master`, ready pull requests, manual dispatch | Runs `xdrun ci` on Ubuntu, macOS, and Windows with Go `1.27` (newest patch), `uv`, `xdrun`, `mcpdev`, `golangci-lint`, `gosec`, and `govulncheck`. Draft pull requests are skipped and superseded runs are cancelled. |
 | `docs.yml` | Pushes that change `docs/**`, `zensical.toml`, `pyproject.toml`, or `uv.lock`; manual dispatch | Builds the site strictly and deploys GitHub Pages from `master`. Deployments are serialized and never cancelled. |
-| `release.yml` | Tags matching `v*`; manual dispatch | `verify` runs `xdrun ci` with read-only permissions. On a tag, `publish` alone gets `contents: write`, writes the release body from the promoted changelog section, and creates the GitHub release with `softprops/action-gh-release`. |
+| `release.yml` | Tags matching `v*`; manual dispatch | `verify` runs `xdrun ci` with read-only permissions. On a tag, `publish` alone gets `contents: write`, builds every platform archive with `scripts/pack_release.py` on one Ubuntu runner, writes the release body from the promoted changelog section, and publishes the archives plus `SHA256SUMS` with `softprops/action-gh-release`. |
 
 The Go language floor in `go.mod` is `1.27`, without a patch. Workflows run the
 newest `1.27` patch with `check-latest: true`, while the README and installation
@@ -80,8 +81,10 @@ formatting check passes on Windows checkouts.
 2. Review the diff, commit it on `master`, and tag the commit, for example
    `git tag -a v0.1.0 -m "v0.1.0"`.
 3. Push `master` and the tag after approval. The release workflow verifies the
-   tagged commit again, writes `build/release-notes.md` from the changelog
-   section with `xdrun release-notes version=0.1.0`, and publishes the release.
+   tagged commit again, packs `aekf` and `aekf-mcp` for every platform, writes
+   `build/release-notes.md` from the changelog section with
+   `xdrun release-notes version=0.1.0`, and publishes the release with its
+   archives and `SHA256SUMS`.
 4. A published tag is immutable. Ship a new patch or prerelease instead of
    moving it.
 
