@@ -1,0 +1,6 @@
+@aekf|1
+@def|agent|g1|researcher
+@snapshot|log-9f2|20260715T110000Z|g1.c9
+@retired|g1.o4,g1.o5,g1.c1
+C|g1.c9|g1.e1|g1.o4|Rotation and persistence share one transaction|0.9|current|provenance=g1.c9
+R|g1.r9|g1.c9|supersedes|g1.c1|1|provenance=g1.r9

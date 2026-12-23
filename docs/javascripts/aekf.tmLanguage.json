@@ -1,0 +1,57 @@
+{
+  "name": "aekf",
+  "displayName": "AEKF",
+  "scopeName": "source.aekf",
+  "fileTypes": ["aekf"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#directive" },
+    { "include": "#record-type" },
+    { "include": "#reference" },
+    { "include": "#tag" },
+    { "include": "#id" },
+    { "include": "#timestamp" }
+  ],
+  "repository": {
+    "comment": {
+      "match": "^\\s*#.*$",
+      "name": "comment.line.number-sign.aekf"
+    },
+    "directive": {
+      "match": "^\\s*@[A-Za-z][A-Za-z0-9_-]*",
+      "name": "keyword.control.directive.aekf"
+    },
+    "record-type": {
+      "match": "^(?:[OEQAHCDRFSNX](?=\\|)|¤)",
+      "name": "entity.name.tag.record.aekf"
+    },
+    "reference": {
+      "patterns": [
+        {
+          "match": "\\b(?:loc|sym):[^\\s|]+",
+          "name": "variable.reference.aekf"
+        },
+        {
+          "match": "\\b(?:repo|https?)://[^\\s|]+",
+          "name": "variable.reference.aekf"
+        },
+        {
+          "match": "\\b[A-Za-z][A-Za-z0-9]*(?:\\.[A-Za-z][A-Za-z0-9]*)?#[A-Za-z0-9_=.-]+",
+          "name": "variable.reference.aekf"
+        }
+      ]
+    },
+    "tag": {
+      "match": "\\b(?:at|topic|sev|prio|rationale|tokens|subject|answer|provenance|stale_after)=",
+      "name": "entity.other.attribute-name.aekf"
+    },
+    "id": {
+      "match": "\\b(?:g[0-9]+(?:\\.[A-Za-z][A-Za-z0-9]*)?|[eqahcdrfsnx][0-9][A-Za-z0-9]*)\\b",
+      "name": "constant.other.id.aekf"
+    },
+    "timestamp": {
+      "match": "\\b[0-9]{8}T[0-9]{6}Z\\b",
+      "name": "constant.numeric.timestamp.aekf"
+    }
+  }
+}

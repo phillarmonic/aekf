@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="663" viewBox="0 0 720 663" role="img" aria-labelledby="title desc">
+  <title id="title">AEKF staleness demo</title>
+  <desc id="desc">Terminal output from xdrun demo: after a session timeout edit, the session claims go stale and the unrelated health claim stays fresh.</desc>
+  <rect x="1" y="1" width="718" height="661" rx="14" fill="#ffffff" stroke="#d0d7de"/>
+  <path d="M 15 1 H 705 Q 719 1 719 15 V 50 H 1 V 15 Q 1 1 15 1 Z" fill="#f6f8fa"/>
+  <line x1="1" y1="50" x2="719" y2="50" stroke="#d0d7de"/>
+  <circle cx="26" cy="26" r="6" fill="#ff5f57"/>
+  <circle cx="48" cy="26" r="6" fill="#febc2e"/>
+  <circle cx="70" cy="26" r="6" fill="#28c840"/>
+  <text x="360" y="30" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#656d76">aekf: staleness demo</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" xml:space="preserve">
+    <text x="28" y="87" fill="#0969da" font-weight="600">$ xdrun demo</text>
+    <text x="28" y="108" fill="#1f2328" font-weight="600">== stale: stale-demo.aekf ==</text>
+    <text x="28" y="129" fill="#656d76">mode: fingerprint only</text>
+    <text x="28" y="150" fill="#1a7f37">(no stale records)</text>
+    <text x="28" y="171" fill="#1f2328"></text>
+    <text x="28" y="192" fill="#1a7f37" font-weight="600">Fresh claims: g1.c1, g1.c2, g1.c3</text>
+    <text x="28" y="213" fill="#1f2328"></text>
+    <text x="28" y="234" fill="#0969da" font-weight="600">Edit session.go: session timeout 30 -&gt; 45 minutes</text>
+    <text x="28" y="255" fill="#1f2328"></text>
+    <text x="28" y="276" fill="#1f2328" font-weight="600">== stale: stale-demo.aekf ==</text>
+    <text x="28" y="297" fill="#656d76">mode: fingerprint only</text>
+    <text x="28" y="318" fill="#1f2328"></text>
+    <text x="28" y="339" fill="#9a6700" font-weight="600">Changed paths (1):</text>
+    <text x="28" y="360" fill="#9a6700">  [demo] session.go (hash mismatch)</text>
+    <text x="28" y="381" fill="#1f2328"></text>
+    <text x="28" y="402" fill="#cf222e" font-weight="600">Stale records (4):</text>
+    <text x="28" y="423" fill="#cf222e">  g1.a1 A direct: session.go hash mismatch</text>
+    <text x="28" y="444" fill="#cf222e">  g1.c1 C propagated via g1.o1: session.go hash mismatch</text>
+    <text x="28" y="465" fill="#656d76">    Idle sessions expire after 30 minutes</text>
+    <text x="28" y="486" fill="#cf222e">  g1.c2 C propagated via g1.o1: session.go hash mismatch</text>
+    <text x="28" y="507" fill="#656d76">    Session expiry comes from one package constant</text>
+    <text x="28" y="528" fill="#cf222e">  g1.o1 O direct: session.go hash mismatch</text>
+    <text x="28" y="549" fill="#656d76">    Idle sessions expire after 30 minutes</text>
+    <text x="28" y="570" fill="#1f2328"></text>
+    <text x="28" y="591" fill="#9a6700" font-weight="600">Affected claims: g1.c1, g1.c2</text>
+    <text x="28" y="612" fill="#1f2328"></text>
+    <text x="28" y="633" fill="#1a7f37" font-weight="600">Fresh claims: g1.c3</text>
+  </g>
+</svg>

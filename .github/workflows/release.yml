@@ -1,0 +1,108 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  GOLANGCI_LINT_VERSION: v2.15.0
+  GOSEC_VERSION: v2.30.0
+  GOVULNCHECK_VERSION: v1.9.0
+  MCPDEV_VERSION: v0.3.0
+  UV_VERSION: "0.10.2"
+
+jobs:
+  # A tag can point at any commit, so the release path re-runs the same gate a
+  # pull request passes before anything is published.
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          # go.mod records the minimum Go version a consumer needs. CI follows
+          # the newest 1.27 patch so a stdlib advisory cannot turn the gate red.
+          go-version: '1.27'
+          check-latest: true
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - name: Set up xdrun
+        uses: phillarmonic/setup-drun@v2
+        with:
+          version: v2
+      - name: Set up mcpdev
+        uses: phillarmonic/setup-mcpdev@v1
+        with:
+          version: ${{ env.MCPDEV_VERSION }}
+      - name: Install golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+          install-mode: binary
+          install-only: true
+          verify: false
+      - name: Cache Go build data
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-${{ runner.os }}-${{ hashFiles('go.sum') }}
+          restore-keys: |
+            go-${{ runner.os }}-
+      - name: Download Go modules
+        run: go mod download
+      - name: Cache Go-installed tools
+        id: tools
+        uses: actions/cache@v6
+        with:
+          path: ~/go/bin
+          key: go-tools-${{ runner.os }}-${{ env.GOSEC_VERSION }}-${{ env.GOVULNCHECK_VERSION }}
+      - name: Install Go-installed tools
+        if: steps.tools.outputs.cache-hit != 'true'
+        run: |
+          go install github.com/securego/gosec/v2/cmd/gosec@${{ env.GOSEC_VERSION }}
+          go install golang.org/x/vuln/cmd/govulncheck@${{ env.GOVULNCHECK_VERSION }}
+      - name: Verify
+        run: xdrun ci
+
+  publish:
+    name: Publish release
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      # The release body is the promoted changelog section, so it says what
+      # changed for someone installing it. A missing or empty section fails
+      # before the release publishes. This calls the script behind
+      # `xdrun release-notes` directly, because xdrun checks every project tool
+      # and this job does not install the linters.
+      - name: Write release notes from the changelog
+        run: uv run --no-project python scripts/release_notes.py --version "${GITHUB_REF_NAME#v}" --out build/release-notes.md
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          body_path: build/release-notes.md

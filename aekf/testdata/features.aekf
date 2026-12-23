@@ -1,0 +1,15 @@
+@aekf|1
+@def|agent|g1|researcher
+@def|source|src1|repository
+@def|topic|activation|Runtime activation and shim selection
+@subject|caphsule|f0e70e7|repo://phillarmonic/caphsule
+E|e1|g1|20260715T102200Z|done|Exercise AEKF trailing metadata and external refs|20260715T104500Z
+Q|q1|e1|How is runtime selection resolved?|answered|answer=c1
+A|a1|e1|inspect|src1|internal/activation/activation.go|done|20260715T102201Z
+O|o1|e1|a1|loc:internal/activation/activation.go#L42-L83|Shims resolve a precedence-ordered selection|topic=activation|sev=info|subject=caphsule
+H|h1|e1|o1|Precedence resolution avoids explicit global state|0.7|open|topic=activation
+C|c1|e1|o1|Runtime switching uses precedence-selected shims||current|topic=activation|sev=high
+R|r1|o1|supports|c1|
+D|d1|e1|c1|Adopt precedence-selected shims in the port|accepted|topic=activation|prio=1
+N|n1|e1|c1|Benchmark shim resolution overhead|open|prio=2
+S|s1|e1|final|Trailing metadata and external refs encode cleanly

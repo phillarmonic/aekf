@@ -1,0 +1,217 @@
+# drun (do-run) CLI is a fast, semantic task runner with
+# its own powerful automation language. Effortless tasks, serious speed.
+# Learn more at https://github.com/phillarmonic/drun
+
+version: 2.0
+
+project "aekf" version "0.1.0":
+  requires tools:
+    go >= "1.27"
+    gosec
+    govulncheck
+    golangci-lint
+    uv
+  scm:
+    git:
+      github:
+        aekf:
+          default: https
+          https: "https://github.com/phillarmonic/aekf.git"
+          ssh: "git@github.com:phillarmonic/aekf.git"
+          cli:
+            repository: "phillarmonic/aekf"
+            host: "github.com"
+
+task "default" means "Show available automation":
+	info "AEKF task runner. Run 'xdrun --list' to see all tasks."
+
+task "install" means "Install the aekf CLI into GOPATH/bin":
+	info "Installing aekf into $GOPATH/bin (go env GOPATH)..."
+	run "go install ./cmd/aekf ./cmd/aekf-mcp"
+	info "Installed. Ensure $(go env GOPATH)/bin is on your PATH."
+
+task "build" means "Build the aekf binary into ./bin":
+	run "go build -o bin/aekf ./cmd/aekf"
+	info "Built ./bin/aekf"
+
+task "build-mcp" means "Build the aekf-mcp binary into ./bin":
+	run "go build -o bin/aekf-mcp ./cmd/aekf-mcp"
+	info "Built ./bin/aekf-mcp"
+
+task "clean" means "Remove build artifacts":
+	run "rm -f bin/aekf bin/aekf-mcp"
+
+task "test" mode "ci" means "Run the Go test suite":
+	run "go test ./..."
+
+task "mcpdev" means "Run the mcpdev interface suite against the aekf-mcp server":
+	run "go test ./cmd/aekf-mcp/ -run TestMCPDevInterface -v"
+
+task "vet" mode "ci" means "Run go vet static analysis":
+	run "go vet ./..."
+
+task "tidy" means "Tidy and verify go modules":
+	run "go mod tidy"
+
+task "ci-lint" means "Run golangci-lint":
+	run "golangci-lint run ./..."
+
+task "sec" means "Run gosec and govulncheck":
+    run "gosec -exclude=G304,G703 ./..."
+    run "govulncheck ./..."
+
+task "check" mode "ci" means "Run vet and the full test suite":
+	call task "vet"
+	call task "test"
+
+task "fmt" means "Fail if Go source requires formatting":
+    capture from shell "gofmt -l aekf cmd internal tools" as $unformatted
+    if $unformatted is not empty:
+        throw "gofmt would rewrite: {$unformatted}"
+
+task "docs-check" means "Check documentation navigation, metadata, headings, and links":
+    run "uv run --locked python -B -m unittest discover -s tools/docscheck"
+    run "uv run --locked python -B tools/docscheck/docscheck.py"
+
+task "deps-check" means "Enforce package dependency ownership":
+    run "go run ./tools/depscheck"
+
+task "docs:build" means "Build the Zensical documentation with strict validation":
+    run "uv run --locked zensical build --clean --strict"
+
+task "docs" means "Check and build the documentation":
+    call task "docs-check"
+    call task "docs:build"
+
+task "prepare-release" means "Prepare and verify a developer-selected release version":
+  requires $version as string matching semver_optional_v
+  set $release_version to "{$version without prefix 'v'}"
+  confirm "Prepare release v{$release_version}?" defaults to "yes"
+  step "Preflight. Proposed version: v{$release_version}"
+  git ensure $release_version is newer than latest version from aekf
+  step "Promoting the changelog and aligning every version site"
+  promote changelog "docs/changelog.md" to version "{$release_version}"
+  update project version to "{$release_version}"
+  update match "(?m)^var Version = \x22(?P<value>[^\x22]+)\x22$" in "internal/version/version.go" to "{$release_version}" or fail
+  update match "(?m)^version = \x22(?P<value>[^\x22]+)\x22$" in "pyproject.toml" to "{$release_version}" or fail
+  update match "name = \x22aekf\x22\nversion = \x22(?P<value>[^\x22]+)\x22" in "uv.lock" to "{$release_version}" or fail
+  step "Running the project checks on the release commit"
+  call task "ci"
+  success "Release {$release_version} is prepared. Review, commit, then tag the commit to publish."
+
+task "release-notes" means "Write the GitHub release body from the promoted changelog section":
+  requires $version as string matching semver_optional_v
+  set $release_version to "{$version without prefix 'v'}"
+  run "uv run --no-project python scripts/release_notes.py --version {$release_version} --out build/release-notes.md"
+  success "Release notes for {$release_version} written to build/release-notes.md"
+
+task "ci" mode "ci" means "Check format, documentation, dependencies, security, builds, examples, and demos":
+    step "Formatting"
+    call task "fmt"
+    step "Documentation structure"
+    call task "docs-check"
+    step "Dependency boundaries"
+    call task "deps-check"
+    step "Documentation build"
+    call task "docs:build"
+    step "Lint"
+    call task "ci-lint"
+    step "Vet and tests"
+    call task "check"
+    step "Security"
+    call task "sec"
+    step "Build executables"
+    call task "build"
+    call task "build-mcp"
+    step "Lint examples"
+    run "go run ./cmd/aekf lint examples/*.aekf examples/stale-demo/*.aekf"
+    step "Staleness demo"
+    call task "demo"
+    step "Hero card"
+    call task "herocard-check"
+    step "Memory loop"
+    call task "memory-loop"
+    step "OKF round trip"
+    call task "okf-roundtrip"
+
+task "lint" means "Lint an AEKF file (defaults to the bundled example)":
+	given $file defaults to "examples/caphsule.aekf"
+	run "go run ./cmd/aekf lint {$file}"
+
+task "parse" means "Parse an AEKF file to JSON (defaults to the bundled example)":
+	given $file defaults to "examples/caphsule.aekf"
+	run "go run ./cmd/aekf parse {$file}"
+
+task "tokens" means "Token usage analysis for an AEKF file":
+	given $file defaults to "examples/caphsule.aekf"
+	given $enc defaults to "cl100k_base"
+	run "go run ./cmd/aekf tokens -enc {$enc} {$file}"
+
+task "stale" means "Report computed staleness for an AEKF file":
+	given $file defaults to "examples/caphsule.aekf"
+	given $dir defaults to "."
+	run "go run ./cmd/aekf stale -C {$dir} {$file}"
+
+task "journal-new" means "Create an empty per-agent journal file":
+	given $path
+	given $agent
+	run "go run ./cmd/aekf journal new {$path} -agent {$agent}"
+
+task "merge" means "Merge journals into a new snapshot file":
+	given $files
+	given $out
+	given $at defaults to ""
+	run "go run ./cmd/aekf merge -o {$out} {$files}"
+
+task "index-build" means "Rebuild the SQLite catalog from AEKF files":
+	given $files
+	given $db defaults to ".aekf/index.sqlite"
+	run "go run ./cmd/aekf index build -db {$db} {$files}"
+
+task "query" means "Structural query over the SQLite catalog":
+	given $files defaults to "examples/caphsule.aekf"
+	given $db defaults to ".aekf/index.sqlite"
+	given $type defaults to ""
+	run "go run ./cmd/aekf query -db {$db} -type {$type} {$files}"
+
+task "render" means "Emit a lean AEKF context pack":
+	given $file defaults to "examples/caphsule.aekf"
+	given $budget defaults to "0"
+	run "go run ./cmd/aekf render -budget {$budget} {$file}"
+
+task "query-semantic" means "Cosine-rank catalog hits for a query string":
+	given $text
+	given $db defaults to ".aekf/index.sqlite"
+	run "go run ./cmd/aekf query -mock -semantic {$text} -db {$db}"
+
+task "mcp" means "Run the AEKF MCP server over stdio":
+	given $root defaults to "."
+	run "go run ./cmd/aekf-mcp -root {$root}"
+
+task "embed" means "Fill catalog embeddings for prose records":
+	given $files defaults to "examples/caphsule.aekf"
+	given $db defaults to ".aekf/index.sqlite"
+	run "go run ./cmd/aekf embed -mock -db {$db} {$files}"
+
+task "bench" means "Regenerate benchmark, staleness accuracy, and token results plus docs/performance.md":
+	run "go run ./tools/benchreport"
+
+task "memory-loop" means "Verify the memory loop in an isolated temporary directory":
+    run "sh tools/memory-loop.sh"
+
+task "okf-roundtrip" means "Export the memory-loop example to OKF and import it back in an isolated temporary directory":
+    run "sh tools/okf-roundtrip.sh"
+
+task "demo" means "Run the sixty-second staleness demo from a temporary copy":
+    run "sh tools/stale-demo.sh"
+
+task "herocard" means "Render the README hero cards from the staleness demo output":
+    run "go run ./tools/herocard"
+
+task "herocard-check" means "Fail when the committed hero cards are out of date":
+    run "go run ./tools/herocard -check"
+
+task "example" means "Lint and analyze tokens for the bundled example":
+	info "Running the aekf CLI against examples/caphsule.aekf"
+	call task "lint"
+	call task "tokens"

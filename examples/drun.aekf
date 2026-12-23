@@ -1,0 +1,100 @@
+# AEKF example: exploration of the drun repository.
+# Second benchmark subject after caphsule. Compiled snapshot of a finished
+# exploration; see examples/drun-field-notes.md for how the format performed.
+@aekf|1
+@def|agent|g1|explore-agent
+@def|source|src1|repository
+@def|topics|purpose,stack,architecture,domain,language,cli,testing,metrics
+@subject|drun|b4e9f36|repo://phillarmonic/drun
+
+@fingerprint|drun|.drun/spec.drun|sha256:1b2a18a77faefd32d895e41161e4ebb225d5b27cfd5913d7f54b3775631e435b
+@fingerprint|drun|.github/workflows/test.yml|sha256:4d90ede015962a282bf1d0fdcdebe024d5a5cfe5d773702bd0c83b0fff2a0fc4
+@fingerprint|drun|README.md|sha256:c99405f311df6493857115f0668788c94f911d17a2ebb87297459520bbe9e9e8
+@fingerprint|drun|cmd/xdrun/app/cli.go|sha256:76f8243dc7767e899d7e7ff1d61553c61ced4a29a798a9883652238ffb6d70f6
+@fingerprint|drun|cmd/xdrun/main.go|sha256:f1f5ce97c657f158cd5049a1df12d418d01720bead8e761c23f09ebe9847f1f7
+@fingerprint|drun|go.mod|sha256:0250ecd506bc420b436ecf6a0becf76282516fbf637351fa67165af64ac4c41f
+@fingerprint|drun|internal|sha256:a7946b757869d8f405fe2a80ba2c6068785a9a47063079221e03eeab118eb3b6
+@fingerprint|drun|internal/ast/ast.go|sha256:dd02530d21026b8f357a270619bb1fbde03561c9b10b91d0add88e23dc2d4dc9
+@fingerprint|drun|internal/domain/parameter/parameter.go|sha256:bafd5f71db4c00b48c151b13d1eb3fbb98a553fdeaf02b24be0b4fc43cf5ece9
+@fingerprint|drun|internal/domain/statement/statement.go|sha256:43fdc8cbb6215f68d4c01c7c9d252d753f3843a1e41a08909457f87b09f7f2fb
+@fingerprint|drun|internal/domain/task/registry.go|sha256:de1d0d428fd3f97058a2f8565054812a6d62d7adf781000542bcb0481c6bffc4
+@fingerprint|drun|internal/domain/task/task.go|sha256:2b6c76a6d25363af4b8f61bf1fdc565e9ba9398a51e28cfacb6df78f72d775bd
+@fingerprint|drun|internal/engine|sha256:a3481ab82ea8e00d155d68612d363192f88d5bf0f7b5a0f70feb6f29eef44d3b
+
+E|e1|g1|20260716T150000Z|done|Understand drun architecture domain model and the drun DSL for benchmarking AEKF|20260716T150300Z
+
+Q|q1|e1|What is drun and what problem does it solve?|answered|answer=c1
+Q|q2|e1|What is the interpreter pipeline and package layout?|answered|answer=c2
+Q|q3|e1|How are tasks parameters and statements modeled?|answered|answer=c3
+Q|q4|e1|What are the drun DSL syntax and semantics?|answered|answer=c4
+Q|q5|e1|What does the xdrun CLI expose?|answered|answer=c5
+Q|q6|e1|How is drun tested and released?|answered|answer=c6
+
+A|a1|e1|read|src1|README.md|done
+A|a2|e1|inspect|src1|go.mod|done
+A|a3|e1|inspect|src1|cmd/xdrun/main.go|done
+A|a4|e1|inspect|src1|internal|done
+A|a5|e1|inspect|src1|internal/domain/task/task.go|done
+A|a6|e1|inspect|src1|internal/domain/parameter/parameter.go|done
+A|a7|e1|inspect|src1|internal/domain/statement/statement.go|done
+A|a8|e1|inspect|src1|internal/ast/ast.go|done
+A|a9|e1|inspect|src1|.drun/spec.drun|done
+A|a10|e1|inspect|src1|cmd/xdrun/app/cli.go|done
+A|a11|e1|inspect|src1|.github/workflows/test.yml|done
+
+X|x1|tool|drun|drun:repo
+X|x2|component|xdrun CLI|drun:cmd/xdrun
+X|x3|component|interpreter engine|drun:internal/engine
+X|x4|struct|Task|sym:drun/internal/domain/task.Task
+X|x5|struct|Registry|sym:drun/internal/domain/task.Registry
+X|x6|interface|Statement|sym:drun/internal/domain/statement.Statement
+X|x7|file|spec.drun|drun:.drun/spec.drun
+
+O|o1|e1|a1|loc:README.md#L1-L40|drun is a semantic task automation DSL that replaces shell scripts and Makefiles with readable English-like workflows|topic=purpose|sev=info
+O|o2|e1|a1|loc:README.md|drun is the language xdrun is the CLI interpreter and .drun/spec.drun is the default project automation file|topic=purpose
+O|o3|e1|a2|loc:go.mod#L1-L4|Module github.com/phillarmonic/drun/v2 written in Go requiring go 1.26.5|topic=stack
+O|o4|e1|a2|loc:go.mod|CLI built on spf13/cobra with yaml.v3 go-toml x/crypto go-keyring SoloDB and figlet dependencies|topic=stack
+O|o5|e1|a4|loc:internal|internal holds 31 packages including lexer parser ast engine domain builtins provisioning docker and lsp|topic=architecture
+O|o6|e1|a3|loc:cmd/xdrun/main.go|main builds app.NewApp and calls Execute which runs the Cobra command tree|topic=architecture
+O|o7|e1|a4|loc:internal/engine|Engine pipeline is lex then parse to AST then plan then execute statements|topic=architecture|sev=info
+O|o8|e1|a5|loc:internal/domain/task/task.go#Task|A Task has name mode description typed parameters dependencies a statement body and platform constraints|topic=domain
+O|o9|e1|a5|loc:internal/domain/task/registry.go#Registry|Registry manages task lookup platform variants and preserves insertion order for xdrun --list|topic=domain
+O|o10|e1|a6|loc:internal/domain/parameter/parameter.go|Parameters are typed with defaults required status and validation via enum range and pattern rules|topic=domain
+O|o11|e1|a7|loc:internal/domain/statement/statement.go#Statement|Statement is an interface with concrete Action Shell Variable Conditional Loop Try TaskCall Docker Git HTTP and more types|topic=domain
+O|o12|e1|a8|loc:internal/ast/ast.go#Program|The AST roots at Program holding version project tasks templates and orchestration nodes|topic=domain
+O|o13|e1|a9|x7#L1-L30|A .drun file opens with version 2.0 an optional project block then task definitions with requires and given parameters|topic=language
+O|o14|e1|a9|x7|Language offers actions shell control flow loops interpolation and @platform decorators with an unannotated fallback task|topic=language
+O|o15|e1|a10|loc:cmd/xdrun/app/cli.go|xdrun runs task k=v args and exposes --list --dry-run --init and cmd: subcommands for completion lsp secrets and skills|topic=cli
+O|o16|e1|a11|loc:.github/workflows/test.yml|CI gates on govulncheck then golangci-lint then a test matrix across ubuntu macos and windows|topic=testing
+O|o17|e1|a9|x7|drun is self-hosted its own spec.drun drives its CI tasks|topic=testing|sev=info
+O|o18|e1|a4|loc:internal|Codebase is about 289 Go files 69435 lines 31 internal packages and 75 example .drun files with 112 test files|topic=metrics
+
+H|h1|e1|o14|Platform variant fallback resolution order is implicit so a missing annotation could select an unintended task on some hosts|0.4|open|topic=language|sev=warn
+H|h2|e1|o11|The large open-ended Statement interface means each new statement type touches lexer parser and executor increasing change surface|0.55|open|topic=architecture|sev=warn
+H|h3|e1|o10|Parameter validation errors surface at execution time rather than parse time so a bad enum default fails late|0.4|open|topic=domain|sev=warn
+
+C|c1|e1|o1,o2|drun is an English-like task automation DSL run by the xdrun interpreter over a .drun/spec.drun file|0.9|current|topic=purpose|sev=info
+C|c2|e1|o5,o6,o7|drun is a Go interpreter whose pipeline lexes parses plans and executes across 31 internal packages|0.9|current|topic=architecture
+C|c3|e1|o8,o10,o11|The domain model is Tasks holding typed validated Parameters and a body of polymorphic Statements|0.9|current|topic=domain
+C|c4|e1|o13,o14|The drun language is indentation-based with typed parameters actions control flow interpolation and platform decorators|0.85|current|topic=language
+C|c5|e1|o15|xdrun is a Cobra CLI running tasks with k=v params plus cmd: subcommands for tooling|0.9|current|topic=cli
+C|c6|e1|o16,o17|drun is self-hosted and CI-gated by vulnerability scan lint and a cross-platform test matrix|0.85|current|topic=testing
+
+R|r1|o1|supports|c1|0.95
+R|r2|o5|supports|c2|0.9
+R|r3|o8|supports|c3|0.9
+R|r4|o13|supports|c4|0.9
+R|r5|o15|supports|c5|0.95
+R|r6|o16|supports|c6|0.9
+R|r7|h2|references|c2|
+R|r8|c3|part_of|x4|
+R|r9|c5|part_of|x2|
+R|r10|o1|answers|q1|
+
+D|d1|e1|c1|Record drun findings as a compiled AEKF snapshot pinned to commit b4e9f36 for benchmarking|accepted|topic=metrics
+
+N|n1|e1|h2|Assess whether statement dispatch can be table-driven to shrink change surface|open|topic=architecture|prio=2
+N|n2|e1|h1|Verify platform variant fallback selection order across hosts|open|topic=language|prio=1
+N|n3|e1|h3|Check whether parameter validation can move to parse time|open|topic=domain|prio=3
+
+S|s1|e1|final|drun is a self-hosted Go interpreter for an English-like task automation DSL whose xdrun CLI lexes parses plans and executes .drun specs and whose main change-surface risks are the open Statement interface and late parameter validation

@@ -1,0 +1,28 @@
+schema_version: 1
+# Run with -allow-human-verification: memory_append accepts a human: verifies
+# edge that the default smoke suite refuses.
+name: aekf-mcp-allow-human
+target:
+  command: ["go", "run", "."]
+protocol: auto
+defaults:
+  timeout: 30s
+  connect_timeout: 30s
+cases:
+  - name: append-human-verification-allowed
+    steps:
+      - call:
+          tool: memory_append
+          arguments:
+            path: g1.aekf
+            agent: g1
+            line: "R||h1|verifies|g1.c1||at=20260715T110000Z"
+        assert:
+          - equal:
+              path: $.result.isError
+              value: false
+          - contains:
+              path: $.result.structured.line
+              value: "verifies|g1.c1|"
+          - latency:
+              max: 30s

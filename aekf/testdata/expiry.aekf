@@ -1,0 +1,9 @@
+@aekf|1
+@def|agent|g1|researcher
+@def|source|src1|repository
+E|e1|g1|20260715T102200Z|open|Exercise expiry deadlines
+A|a1|e1|inspect|src1|auth/session.go|done
+O|o1|e1|a1|loc:auth/session.go#L1|Token rotation is not atomic|stale_after=20260716T000000Z
+H|h1|e1|o1|Rotation and persistence can diverge|0.7|open|stale_after=20260717T000000Z
+C|c1|e1|o1|Refresh rotation needs review|0.9|current|stale_after=20260718T000000Z
+D|d1|e1|c1|Recheck rotation before the next release|accepted|stale_after=20260719T000000Z

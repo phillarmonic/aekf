@@ -1,0 +1,27 @@
+@aekf|2
+@def|agent|g1|researcher
+@def|agent|g2|human:maya
+@def|agent|g3|process:nightly
+@def|source|src1|repository
+@subject|demo|v1.2.3|repo://acme/demo
+
+E|g1.e1|g1|20260701T100000Z|done|Investigate cache invalidation
+
+A|g1.a1|g1.e1|inspect|src1|pkg/cache.go|done
+A|g1.a2|g1.e1|inspect|src1|pkg/other.go|done
+
+O|g1.o1|g1.e1|g1.a1|loc:pkg/cache.go#L10-L20|Cache entries expire by wall clock rather than access time|topic=cache|stale_after=20991231T000000Z
+O|g1.o2|g1.e1|g1.a2|loc:pkg/other.go#L1|Other cache paths invalidate on write|topic=cache
+
+C|g1.c1|g1.e1|g1.o1|Entries expire using wall-clock time|0.92|current|topic=cache|topic=expiry|20260701T110000Z|stale_after=20991231T000000Z
+C|g1.c2|g1.e1|g1.o2|Write paths invalidate cache entries|0.8|current|topic=cache
+C|g1.c3|g1.e1|g1.o1|Older expiry claim|0.7|current|topic=expiry
+C|g1.c4|g1.e1|g1.o1|Newer expiry claim|0.9|current|topic=expiry
+C|g1.c5|g1.e1|g1.o1|Disputed expiry claim|0.6|disputed
+C|g1.c6|g1.e1|g1.o1|Expired expiry claim|0.7|current|stale_after=20200101T000000Z
+
+R|g1.r1|g1.o1|supports|g1.c1|0.95
+R|g1.r2|g2|verifies|g1.c1||at=20260701T120000Z
+R|g1.r3|g3|verifies|g1.c1||at=20260701T123000Z
+R|g1.r4|g1|verifies|g1.c1||at=20260701T130000Z
+R|g1.r5|g1.c4|supersedes|g1.c3|

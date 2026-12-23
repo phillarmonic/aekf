@@ -1,0 +1,92 @@
+{
+  "corpus": "bench/corpus/staleness/stale-accuracy.aekf",
+  "unit": "claim",
+  "claims": ["g1.c1", "g1.c2", "g1.c3", "g1.c4", "g1.c5"],
+  "cases": [
+    {
+      "id": "baseline",
+      "description": "No files changed; every hand-labelled claim is fresh.",
+      "edits": [],
+      "expected_stale": [],
+      "expected_fresh": ["g1.c1", "g1.c2", "g1.c3", "g1.c4", "g1.c5"]
+    },
+    {
+      "id": "session-fact-change",
+      "description": "Change SessionTimeout from 30 to 60 minutes in session.go; timeout claims go stale and health and retry claims stay fresh.",
+      "edits": [
+        {
+          "file": "session.go",
+          "old": "const SessionTimeout = 30 * time.Minute",
+          "new": "const SessionTimeout = 60 * time.Minute"
+        }
+      ],
+      "expected_stale": ["g1.c1", "g1.c2", "g1.c4"],
+      "expected_fresh": ["g1.c3", "g1.c5"]
+    },
+    {
+      "id": "session-comment-only",
+      "description": "Add a comment above the unchanged timeout constant in session.go; timeout and combined claims still describe the same facts.",
+      "edits": [
+        {
+          "file": "session.go",
+          "old": "const SessionTimeout = 30 * time.Minute",
+          "new": "// Unrelated comment; the timeout fact is unchanged.\nconst SessionTimeout = 30 * time.Minute"
+        }
+      ],
+      "expected_stale": [],
+      "expected_fresh": ["g1.c1", "g1.c2", "g1.c3", "g1.c4", "g1.c5"]
+    },
+    {
+      "id": "health-fact-change",
+      "description": "Change HealthPath from /healthz to /readyz in health.go; health and combined claims go stale and session and retry claims stay fresh.",
+      "edits": [
+        {
+          "file": "health.go",
+          "old": "const HealthPath = \"/healthz\"",
+          "new": "const HealthPath = \"/readyz\""
+        }
+      ],
+      "expected_stale": ["g1.c3", "g1.c4"],
+      "expected_fresh": ["g1.c1", "g1.c2", "g1.c5"]
+    },
+    {
+      "id": "health-comment-only",
+      "description": "Add a comment above the unchanged health constant in health.go; every claim still describes the same facts.",
+      "edits": [
+        {
+          "file": "health.go",
+          "old": "const HealthPath = \"/healthz\"",
+          "new": "// Unrelated comment; the health fact is unchanged.\nconst HealthPath = \"/healthz\""
+        }
+      ],
+      "expected_stale": [],
+      "expected_fresh": ["g1.c1", "g1.c2", "g1.c3", "g1.c4", "g1.c5"]
+    },
+    {
+      "id": "unrelated-file-change",
+      "description": "Change notes.go, which no record cites; every claim stays fresh.",
+      "edits": [
+        {
+          "file": "notes.go",
+          "old": "const Note = \"baseline\"",
+          "new": "const Note = \"changed\""
+        }
+      ],
+      "expected_stale": [],
+      "expected_fresh": ["g1.c1", "g1.c2", "g1.c3", "g1.c4", "g1.c5"]
+    },
+    {
+      "id": "retry-fact-change-missing-fingerprint",
+      "description": "Change RetryLimit from 3 to 5 in retry.go, which the fixture cites without a fingerprint; c5 should go stale but has no baseline outside Git.",
+      "edits": [
+        {
+          "file": "retry.go",
+          "old": "const RetryLimit = 3",
+          "new": "const RetryLimit = 5"
+        }
+      ],
+      "expected_stale": ["g1.c5"],
+      "expected_fresh": ["g1.c1", "g1.c2", "g1.c3", "g1.c4"]
+    }
+  ]
+}

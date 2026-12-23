@@ -1,0 +1,91 @@
+# AEKF example: exploration of the caphsule repository.
+# Encoded with the AEKF/1 refinements (trailing metadata tags, external loc:
+# references, optional confidence, @subject version pin). Compiled snapshot of a
+# finished exploration; see examples/caphsule-field-notes.md.
+@aekf|1
+@def|agent|g1|explore-agent
+@def|source|src1|repository
+@subject|caphsule|f0e70e7|repo://phillarmonic/caphsule
+
+@fingerprint|caphsule|README.md|sha256:262abd579410412ddead5d725205af75f742ffbb3d02696d216bb77abf56ecac
+@fingerprint|caphsule|internal|sha256:92b900348b482c6c51d93d6b1667d679bf88353fdea5124d55af737f60c55064
+@fingerprint|caphsule|internal/activation/activation.go|sha256:90e870acf5e01925b8f0fce623e0895f0519d1d6bf25dffeca73ce64b32b8c8a
+@fingerprint|caphsule|internal/cli/root.go|sha256:f171fa5d3d387ca23fa2dbc80bfeb368ae13650b756b69341a4fbca3f017543a
+@fingerprint|caphsule|internal/cli/sync_commands.go|sha256:347085062ad54a9c4f269000d8b8d4bd9e088a91475853c4a6885bffeb201dad
+@fingerprint|caphsule|internal/domain/types.go|sha256:571076eae194f9c0fb6d36e46f00a09607bf55fb96b21712d123e034ea71dae0
+@fingerprint|caphsule|internal/exitcode/exitcode.go|sha256:e1fb43c81e11d1901de3083d90451b76ea2639da15a1c36b80d14e93ca594d7a
+@fingerprint|caphsule|internal/extension/config.go|sha256:e7163681bd0f8566f6634e5209ddc7136eb663c02dcece1123dcb57719aeb1bc
+@fingerprint|caphsule|internal/lock/lock.go|sha256:1992e1bb15072eb612ffb5f108203055e4a1bf76d7193126a5db9d80e9b2cab5
+@fingerprint|caphsule|internal/phpruntime/runtime.go|sha256:39d0283a2e0b0e89a25e6cc005537a14a86ad70e34aaaf8704d2ee386bbfbbd3
+@fingerprint|caphsule|internal/state|sha256:453e2d2d01230d643d88e47ac542b1a0e4667d7045335ce4c5eea6093b58bfc3
+@fingerprint|caphsule|internal/state/extension_inventory.go|sha256:6f183b5acb308bd98ece2c50724a6416469c58519d1a7f3810490f48b2fd01fe
+@fingerprint|caphsule|internal/state/layout.go|sha256:1dc92d49cc4ac67a2f8f43423ac5fe7ebb862393b3e7be015bf67feaee98e8e3
+@fingerprint|caphsule|internal/state/runtime_metadata.go|sha256:7af545f8588ea02a2dad85fe5129c28a4c12083864ae4d7658ef25c4da5963f6
+
+E|e1|g1|20260715T101500Z|done|Understand caphsule architecture domain model and workflows|20260715T101800Z
+
+Q|q1|e1|What does caphsule do?|answered|answer=c1
+Q|q2|e1|How is a PHP runtime modeled and persisted?|answered|answer=c2
+Q|q3|e1|Where and how is project state stored?|answered|answer=c3
+Q|q4|e1|How is runtime switching implemented?|answered|answer=c4
+Q|q5|e1|Is concurrent use safe?|answered|answer=c5
+
+A|a1|e1|inspect|src1|README.md|done
+A|a2|e1|inspect|src1|internal|done
+A|a3|e1|inspect|src1|internal/cli/root.go|done
+A|a4|e1|inspect|src1|internal/phpruntime/runtime.go|done
+A|a5|e1|inspect|src1|internal/state/runtime_metadata.go|done
+A|a6|e1|inspect|src1|internal/state/extension_inventory.go|done
+A|a7|e1|inspect|src1|internal/domain/types.go|done
+A|a8|e1|inspect|src1|internal/state/layout.go|done
+A|a9|e1|inspect|src1|internal/activation/activation.go|done
+A|a10|e1|inspect|src1|internal/exitcode/exitcode.go|done
+A|a11|e1|inspect|src1|internal/lock/lock.go|done
+
+X|x1|tool|caphsule|caphsule:repo
+X|x2|struct|RuntimeMetadata|caphsule:internal/state/runtime_metadata.go#RuntimeMetadata
+X|x3|struct|ExtensionInventory|caphsule:internal/state/extension_inventory.go#ExtensionInventory
+X|x4|component|shim activation|caphsule:internal/activation
+X|x5|component|Homebrew provider|caphsule:internal/provider/brew
+
+O|o1|e1|a1|loc:README.md#L1-L30|Caphsule manages PHP runtimes extensions and config over Homebrew in the style of NVM|topic=purpose|sev=info
+O|o2|e1|a2|loc:internal|Internal packages split into cli activation state phpruntime provider extension lock and output|topic=architecture
+O|o3|e1|a3|loc:internal/cli/root.go#L13-L67|main calls app.Run which builds a Cobra root command with a PersistentPreRunE runtime initializer|topic=cli
+O|o4|e1|a4|loc:internal/phpruntime/runtime.go#L17-L62|A runtime request is modeled as Version Variant Request Resolved and Installed types|topic=domain
+O|o5|e1|a5|loc:internal/state/runtime_metadata.go|RuntimeMetadata persists version variant ownership provider paths and ABI numbers|topic=domain
+O|o6|e1|a6|loc:internal/state/extension_inventory.go#L1-L111|ExtensionInventory tracks per-runtime extension state compatibility and source candidates|topic=domain
+O|o7|e1|a7|loc:internal/domain/types.go#L8-L87|Ownership is managed adopted or external and extension state has six values|topic=domain
+O|o8|e1|a8|loc:internal/state/layout.go#L25-L39|State is YAML for metadata and inventories JSON for selection state and text for locks and version files|topic=persistence
+O|o9|e1|a8|loc:internal/state|Writes are atomic via temp file plus rename in WriteYAMLAtomic and WriteFileAtomic|topic=persistence|sev=info
+O|o10|e1|a9|loc:internal/activation/activation.go#L42-L83|Shims are symlinks in the caphsule bin dir and selection precedence is flag env local active default|topic=activation
+O|o11|e1|a10|loc:internal/exitcode/exitcode.go#L1-L50|Thirteen exit codes map distinct error classes from runtime to configuration failures|topic=errors
+O|o12|e1|a4|loc:internal/phpruntime/runtime.go#L177-L192|A variant mismatch between requested and installed runtime raises VariantMismatchError|topic=domain|sev=warn
+O|o13|e1|a11|loc:internal/lock/lock.go#L14-L75|Concurrency uses file-based exclusive locks with a PID staleness check|topic=concurrency|sev=high
+
+H|h1|e1|o13|Stale-lock recovery via ps or tasklist can misidentify a reused PID and admit two concurrent runs|0.5|open|topic=concurrency|sev=high
+H|h2|e1|loc:internal/cli/sync_commands.go|Concurrent project sync can race because locks cover runtime operations but not manifest state|0.5|open|topic=concurrency|sev=high
+H|h3|e1|loc:internal/extension/config.go#L27-L56|Manual edits to a managed INI have no defined drift-recovery path|0.45|open|topic=extensions|sev=warn
+
+C|c1|e1|o1|Caphsule is an NVM-style PHP runtime and extension manager built on Homebrew||current|topic=purpose|sev=info
+C|c2|e1|o4,o5|A PHP runtime is a resolved request plus provider metadata ABI and filesystem paths|0.9|current|topic=domain
+C|c3|e1|o8,o9|Project state is file-based YAML and JSON under CAPHSULE_HOME written atomically|0.9|current|topic=persistence
+C|c4|e1|o10|Runtime switching materializes shims and resolves a precedence-ordered selection|0.9|current|topic=activation
+C|c5|e1|o13,h1|Concurrency safety rests on file locks whose stale-recovery is the main risk surface|0.7|current|topic=concurrency|sev=high
+
+R|r1|o4|supports|c2|0.95
+R|r2|o5|supports|c2|0.9
+R|r3|o8|supports|c3|0.95
+R|r4|o10|supports|c4|0.95
+R|r5|o13|supports|c5|0.9
+R|r6|h1|supports|c5|0.8
+R|r7|c2|part_of|x2|
+R|r8|c4|part_of|x4|
+R|r9|o1|answers|q1|
+
+D|d1|e1|c1|Record caphsule findings as a compiled AEKF snapshot pinned to commit f0e70e7|accepted|topic=meta
+
+N|n1|e1|h1|Verify lock staleness handling under PID reuse and permission errors|open|topic=concurrency
+N|n2|e1|h2|Add locking around project manifest sync|open|topic=concurrency
+N|n3|e1|h3|Define managed-INI drift detection and repair|open|topic=extensions
+
+S|s1|e1|final|Caphsule is an NVM-style file-state PHP toolchain manager over Homebrew whose runtime switching uses precedence-selected shims and whose main risk surface is file-lock staleness and unlocked project sync

@@ -1,0 +1,9 @@
+@aekf|1
+@def|agent|g1|researcher
+@def|source|src1|repository
+@def|topic|runtime|Runtime selection
+@def|topic|shims|Shim resolution
+E|e1|g1|20260715T102200Z|open|Exercise tokens, rationale, and repeated topics|tokens=30
+A|a1|e1|inspect|src1|internal/activation.go|done|tokens=120
+O|o1|e1|a1|loc:internal/activation.go#L42-L83|Shims use precedence order|topic=runtime|topic=shims|tokens=64
+D|d1|e1|o1|Adopt precedence-selected shims|accepted|topic=runtime|rationale=Matches observed load order|tokens=48

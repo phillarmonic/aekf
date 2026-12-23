@@ -1,0 +1,34 @@
+# Graph-scoping only. .gitignore is already merged (OS junk, /bin/, site,
+# .venv, .cache, graphify-out, editor dirs). Do not repeat those patterns.
+
+# Lockfiles and checksums — generated state, not architecture
+go.sum
+uv.lock
+
+# Parser fixtures: derived logs, not the product
+aekf/testdata/
+
+# Go tests as first-class nodes drown the library (aekf_test.go is larger
+# than any production file except report.go)
+*_test.go
+
+# Dense LLM restatement of SPECIFICATION.md — keep the human spec only
+AEKF.compact.md
+
+# Dogfood of other repositories. Explorations and .aekf encodings would
+# cluster as foreign subjects, not AEKF internals. Field notes are format
+# commentary, but they sit in the same tree and still pull in those subjects.
+# Re-include with ! if you want a corpus graph.
+examples/
+
+# Agent/editor instruction copies of the same drun-basics text
+AGENTS.md
+CLAUDE.md
+.github/copilot-instructions.md
+.codex/
+.cursor/
+.drun/ai/
+
+# Boilerplate and leftover stubs
+LICENSE
+main.py

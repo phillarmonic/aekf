@@ -1,0 +1,41 @@
+# AEKF journal: reviewer g2 on staleness. Cross-agent cites of g1.* resolve after merge.
+@aekf|1
+@journal|g2
+@def|agent|g2|reviewer
+@def|source|src1|repository
+@subject|aekf|4d7648edd659|repo://andersonpem/aekf
+
+@fingerprint|aekf|aekf/stale/eval.go|sha256:cca22fcecc43c1597ede45d89663af8009d10347815ff543e1f4a3dca0ee808c
+@fingerprint|aekf|aekf/stale/detect.go|sha256:d7e4093b80b4302bef9aa97b63b13dfa634a1c95a07e5defcaaf9f8001afe983
+@fingerprint|aekf|aekf/journal/merge.go|sha256:fb6fe6a1c31cbe0abc35481ac57a7d622006160534b6e3b7b0465434833e115f
+
+E|g2.e1|g2|20260905T021500Z|done|Review how computed staleness labels records after the subject moves|20260905T021800Z
+
+Q|g2.q1|g2.e1|Are freshness labels stored on AEKF lines?|answered|answer=g2.c1
+Q|g2.q2|g2.e1|When does git detection win over fingerprint comparison?|answered|answer=g2.c2
+
+A|g2.a1|g2.e1|inspect|src1|aekf/stale/eval.go|done
+A|g2.a2|g2.e1|inspect|src1|aekf/stale/detect.go|done
+A|g2.a3|g2.e1|inspect|src1|aekf/journal/merge.go|done
+
+X|g2.x1|pkg|stale|aekf:aekf/stale
+
+O|g2.o1|g2.e1|g2.a1|loc:aekf/stale/eval.go#L9-L16|Evaluate labels records fresh stale or reverified and returns a report; it does not write the document|topic=stale
+O|g2.o2|g2.e1|g2.a2|loc:aekf/stale/detect.go#L118-L141|A subject directory that is a git work tree uses git diff pin..compare; fingerprint comparison is skipped|topic=stale
+O|g2.o3|g2.e1|g2.a2|loc:aekf/stale/detect.go#L144-L163|Without git it hashes the on-disk file against the latest preceding fingerprint|topic=stale
+O|g2.o4|g2.e1|g2.a3|loc:aekf/journal/merge.go#L42-L44|Merge comment and signature confirm input order does not rewrite sources; the body is a new document|topic=merge
+
+H|g2.h1|g2.e1|g2.o2|Pinning @subject version to HEAD and then committing a change to a cited path is enough to make git-mode stale report those records|0.8|supported|topic=stale
+
+C|g2.c1|g2.e1|g2.o1|Staleness is computed at query time; no tool rewrites an existing AEKF line to store a freshness label|0.95|current|topic=stale
+C|g2.c2|g2.e1|g2.o2,g2.o3,g2.h1|Inside this git checkout aekf stale -C . uses git diff against the subject pin not live fingerprint mismatch|0.9|current|topic=stale
+C|g2.c3|g2.e1|g1.c2,g2.o4|Reviewer agrees merge never mutates input journals|0.93|current|topic=merge|20260905T021700Z
+
+R|g2.r1|g2.o1|supports|g2.c1|0.95
+R|g2.r2|g2.o2|supports|g2.c2|0.9
+R|g2.r3|g2.h1|supports|g2.c2|0.8
+R|g2.r4|g2.c3|supports|g1.c2|0.9|20260905T021700Z
+R|g2.r5|g2.x1|part_of|g1.x3|
+
+N|g2.n1|g2.e1|g2.c2|After merge run aekf stale -C . then edit a cited file commit-style and run stale again to show git drift|open|prio=1
+S|g2.s1|g2.e1|final|Freshness is a report over unchanged journals; git pin vs HEAD is the subject-moved detector in this repo

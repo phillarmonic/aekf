@@ -1,0 +1,19 @@
+@aekf|2
+@def|agent|g1|researcher
+@def|source|src1|repository
+@subject|bench|v1|repo://example/aekf-bench-staleness
+@fingerprint|bench|session.go|sha256:190c51fb1e1033ba6de36d58bf76d1245245cf3dc7137b5b89162d856576206a
+@fingerprint|bench|health.go|sha256:bfca17f1f6f848f49983b012d0650c982ba1d42eb6dfddcfdb9659f218a7d7bf
+
+E|g1.e1|g1|20261222T120000Z|done|Check session timeout and health path behavior
+A|g1.a1|g1.e1|inspect|src1|session.go|done
+O|g1.o1|g1.e1|g1.a1|loc:session.go#L5|Sessions time out after 30 minutes|topic=auth
+C|g1.c1|g1.e1|g1.o1|Sessions time out after 30 minutes|0.95|current|topic=auth
+C|g1.c2|g1.e1|g1.o1|Session expiry is controlled by one constant|0.9|current|topic=auth
+A|g1.a2|g1.e1|inspect|src1|health.go|done
+O|g1.o2|g1.e1|g1.a2|loc:health.go#L4|The health path is /healthz|topic=health
+C|g1.c3|g1.e1|g1.o2|Health checks use /healthz|0.95|current|topic=health
+C|g1.c4|g1.e1|g1.o1,g1.o2|Timeout and health path are configured in separate files|0.9|current|topic=combined
+A|g1.a3|g1.e1|inspect|src1|retry.go|done
+O|g1.o3|g1.e1|g1.a3|loc:retry.go#L3|Retries are limited to 3|topic=retry
+C|g1.c5|g1.e1|g1.o3|Retries are limited to 3|0.9|current|topic=retry

@@ -1,0 +1,67 @@
+# AEKF journal: researcher g1 walking this repository's memory packages.
+# Merged with examples/memory-loop-g2.aekf into examples/memory-loop.aekf.
+# Readable walkthrough: examples/memory-loop-exploration.md
+@aekf|1
+@journal|g1
+@def|agent|g1|researcher
+@def|source|src1|repository
+@subject|aekf|4d7648edd659|repo://andersonpem/aekf
+
+@fingerprint|aekf|aekf/journal/file.go|sha256:f944bb4c75e21245ccf4e52cd5e95e49b65f0eb7b619c913d445e2c06671f164
+@fingerprint|aekf|aekf/journal/merge.go|sha256:fb6fe6a1c31cbe0abc35481ac57a7d622006160534b6e3b7b0465434833e115f
+@fingerprint|aekf|aekf/journal/snapshot.go|sha256:3a4ce35f5090806c75105c515183298b8d357f199e94c312ea45ac5bcc015e89
+@fingerprint|aekf|aekf/index/ingest.go|sha256:f210abceb8a7b87be62057f7bdd786166d73dc945db29b97d9f55ca3a712b062
+@fingerprint|aekf|aekf/index/query.go|sha256:2115031a52149a387c2161b5ea42fa009e34c7822680da0c958bcec30f047367
+@fingerprint|aekf|aekf/index/render.go|sha256:f1cb2de5a740d82944f53d39e5fa097ac93c76e61aafb3260f8287396215dee4
+@fingerprint|aekf|cmd/aekf/main.go|sha256:ae122e284177b069b00f91da5c6be5e974be43735c524bc227b77efa30f88319
+
+E|g1.e1|g1|20260905T020000Z|done|How this repo implements append-only journals merge index query and render|20260905T021000Z
+
+Q|g1.q1|g1.e1|How does a journal append without rewriting earlier bytes?|answered|answer=g1.c1
+Q|g1.q2|g1.e1|Does merge edit input journals?|answered|answer=g1.c2
+Q|g1.q3|g1.e1|What does a snapshot keep and how is provenance attached?|answered|answer=g1.c3
+Q|g1.q4|g1.e1|Is the SQLite catalog a second source of truth?|answered|answer=g1.c4
+Q|g1.q5|g1.e1|How do query and render consume the catalog and documents?|answered|answer=g1.c5
+
+A|g1.a1|g1.e1|inspect|src1|aekf/journal/file.go|done
+A|g1.a2|g1.e1|inspect|src1|aekf/journal/merge.go|done
+A|g1.a3|g1.e1|inspect|src1|aekf/journal/snapshot.go|done
+A|g1.a4|g1.e1|inspect|src1|aekf/index/ingest.go|done
+A|g1.a5|g1.e1|inspect|src1|aekf/index/query.go|done
+A|g1.a6|g1.e1|inspect|src1|aekf/index/render.go|done
+A|g1.a7|g1.e1|inspect|src1|cmd/aekf/main.go|done
+
+X|g1.x1|pkg|journal|aekf:aekf/journal
+X|g1.x2|pkg|index|aekf:aekf/index
+X|g1.x3|cmd|aekf|aekf:cmd/aekf
+
+O|g1.o1|g1.e1|g1.a1|loc:aekf/journal/file.go#L95-L176|Append allocates a namespaced id then writes with O_APPEND so earlier bytes stay|topic=journal
+O|g1.o2|g1.e1|g1.a1|loc:aekf/journal/file.go#L23-L74|Open creates a header with at most one @journal agent or refuses a file that belongs to a different agent|topic=journal
+O|g1.o3|g1.e1|g1.a2|loc:aekf/journal/merge.go#L12-L50|Merge returns new Result text and requires CreatedAt; inputs are not output paths|topic=merge
+O|g1.o4|g1.e1|g1.a3|loc:aekf/journal/snapshot.go#L26-L48|Snapshot writes a compacted document and stamps provenance on every retained data record|topic=merge
+O|g1.o5|g1.e1|g1.a4|loc:aekf/index/ingest.go#L25-L38|Rebuild deletes the documents table then re-ingests paths; AEKF files are inputs not outputs|topic=index
+O|g1.o6|g1.e1|g1.a5|loc:aekf/index/query.go#L13-L27|Query filters catalog rows and attaches freshness from aekf/stale when source files remain on disk|topic=index
+O|g1.o7|g1.e1|g1.a6|loc:aekf/index/render.go#L26-L27|Render emits a lean context pack from a parsed document and does not modify that document|topic=index
+O|g1.o8|g1.e1|g1.a7|loc:cmd/aekf/main.go#L10-L17|The CLI surfaces journal new merge index build query render and stale as separate commands|topic=cli
+
+H|g1.h1|g1.e1|g1.o3,g1.o4|CLI merge with default compact is snapshot plus provenance not a rewrite of g1 or g2 files|0.85|supported|topic=merge
+
+C|g1.c1|g1.e1|g1.o1|Journal append is O_APPEND on a per-agent file with namespaced ids|0.95|current|topic=journal
+C|g1.c2|g1.e1|g1.o3,g1.h1|Merge and snapshot always produce a new document; input journals stay byte-identical|0.95|current|topic=merge
+C|g1.c3|g1.e1|g1.o4|A merged snapshot retains current claims and stamps provenance to the source journal ids|0.9|current|topic=merge
+C|g1.c4|g1.e1|g1.o5|The SQLite catalog is derived; Rebuild wipes and re-ingests from AEKF files|0.95|current|topic=index
+C|g1.c5|g1.e1|g1.o6,g1.o7|Query answers already-explored plus freshness; render builds a new pack without editing the log|0.9|current|topic=index
+
+R|g1.r1|g1.o1|supports|g1.c1|0.95
+R|g1.r2|g1.o3|supports|g1.c2|0.95
+R|g1.r3|g1.h1|supports|g1.c2|0.85
+R|g1.r4|g1.o4|supports|g1.c3|0.9
+R|g1.r5|g1.o5|supports|g1.c4|0.95
+R|g1.r6|g1.o6|supports|g1.c5|0.9
+R|g1.r7|g1.o7|supports|g1.c5|0.9
+R|g1.r8|g1.x1|part_of|g1.x3|
+R|g1.r9|g1.x2|part_of|g1.x3|
+
+D|g1.d1|g1.e1|g1.c2|Keep per-agent journals as the write set and treat merge output as a new file|accepted|topic=merge
+N|g1.n1|g1.e1|g1.c5|Run index build query and render against the merged snapshot after g2 reviews stale|open|prio=1
+S|g1.s1|g1.e1|final|This checkout implements append-only journals merge as a new file and a rebuildable SQLite index

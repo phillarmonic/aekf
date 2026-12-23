@@ -1,0 +1,5 @@
+== stale: stale-demo.aekf ==
+mode: fingerprint only
+(no stale records)
+
+Fresh claims: g1.c1, g1.c2, g1.c3

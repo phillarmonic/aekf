@@ -1,0 +1,14 @@
+@aekf|1
+@def|agent|g1|researcher
+@def|source|src1|repository
+E|e1|g1|20260715T102200Z|open|Find why session refresh fails
+Q|q1|e1|Why does refresh fail intermittently?|open
+A|a1|e1|inspect|src1|auth/session.go|done|20260715T102201Z
+F|f1|sha256:91ab4f|text/plain|blob://91ab4f|session.go
+O|o1|e1|a1|f1#L88-L121|Token persistence occurs after rotation|20260715T102204Z
+H|h1|e1|o1|A failure between rotation and persistence loses the token|0.74|supported
+C|c1|e1|o1,h1|Token refresh is not atomic|0.94|current
+R|r1|o1|supports|c1|0.98
+D|d1|e1|c1|Persist and rotate the token inside one transaction|accepted
+N|n1|e1|c1|Add a concurrent refresh integration test|open
+S|s1|e1|final|Refresh failures are caused by non-atomic token rotation

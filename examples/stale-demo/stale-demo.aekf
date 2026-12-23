@@ -1,0 +1,16 @@
+@aekf|2
+@def|agent|g1|researcher
+@def|source|src1|repository
+@subject|demo|v1|repo://example/stale-demo
+@fingerprint|demo|session.go|sha256:27ff52ed637ff37a5b7cac2954697fcec06f2182c82d27dcb926a91a6d727762
+@fingerprint|demo|health.go|sha256:53f258c0964023b4798138319ed327b7abd7f97aca540197092d2ffaec9d948d
+
+E|g1.e1|g1|20261222T120000Z|done|Check session expiry and health behavior
+A|g1.a1|g1.e1|inspect|src1|session.go|done
+O|g1.o1|g1.e1|g1.a1|loc:session.go#L5-L6|Idle sessions expire after 30 minutes|topic=auth
+C|g1.c1|g1.e1|g1.o1|Idle sessions expire after 30 minutes|0.95|current|topic=auth
+C|g1.c2|g1.e1|g1.o1|Session expiry comes from one package constant|0.9|current|topic=auth
+A|g1.a2|g1.e1|inspect|src1|health.go|done
+O|g1.o2|g1.e1|g1.a2|loc:health.go#L3-L4|The health endpoint returns 204 without querying storage|topic=health
+C|g1.c3|g1.e1|g1.o2|Health checks do not query storage|0.95|current|topic=health
+S|g1.s1|g1.e1|final|Session expiry uses 30 minutes and health checks avoid storage

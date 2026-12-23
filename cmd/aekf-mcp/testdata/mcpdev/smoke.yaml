@@ -1,0 +1,114 @@
+schema_version: 1
+# Declarative smoke suite for the aekf-mcp stdio server, run by
+# cmd/aekf-mcp/mcpdev_test.go through the mcpdev CLI.
+#
+# target is only a fallback for manual runs (mcpdev test ...); the Go test
+# overrides it with --command <built binary> --command -root --command <root>.
+# A root containing log.aekf and g1.aekf must exist before the cases run.
+name: aekf-mcp-smoke
+target:
+  command: ["go", "run", "."]
+protocol: auto
+defaults:
+  timeout: 30s
+  connect_timeout: 30s
+cases:
+  - name: inspect-tools
+    steps:
+      - inspect:
+          kind: tools
+        assert:
+          - equal:
+              path: $.ok
+              value: true
+          - json_path:
+              path: $.result.tools[*]
+              exists: true
+              count: 5
+          - contains:
+              path: $.result.tools[*].name
+              value: memory_query
+          - contains:
+              path: $.result.tools[*].name
+              value: memory_stale
+
+  - name: render-seeded-doc
+    steps:
+      - call:
+          tool: memory_render
+          arguments:
+            path: log.aekf
+        assert:
+          - equal:
+              path: $.result.isError
+              value: false
+          - contains:
+              path: $.result.structured.text
+              value: "C|c1|"
+          - latency:
+              max: 30s
+
+  - name: query-min-trust-human
+    steps:
+      - call:
+          tool: memory_query
+          arguments:
+            types: ["C"]
+            documents: ["log.aekf"]
+            min_trust: human-reviewed
+        assert:
+          - equal:
+              path: $.result.isError
+              value: false
+          - json_path:
+              path: $.result.structured.hits[*].id
+              exists: true
+              count: 1
+          - contains:
+              path: $.result.structured.hits[*].id
+              value: c1
+          - contains:
+              path: $.result.structured.hits[*].trust
+              value: human-reviewed
+
+  - name: stale-report-trust-and-expired-cause
+    steps:
+      - call:
+          tool: memory_stale
+          arguments:
+            path: log.aekf
+        assert:
+          - equal:
+              path: $.result.isError
+              value: false
+          - json_path:
+              path: $.result.structured.expired[*]
+              exists: true
+              count: 1
+          - contains:
+              path: $.result.structured.expired[*]
+              value: o2
+          - contains:
+              path: $.result.content[*].text
+              value: "human-reviewed"
+          - contains:
+              path: $.result.content[*].text
+              value: '"reason":"expired"'
+
+  - name: append-human-verification-refused
+    steps:
+      - call:
+          tool: memory_append
+          arguments:
+            path: g1.aekf
+            agent: g1
+            line: "R||h1|verifies|g1.c1||at=20260715T110000Z"
+        expect_failure:
+          category: tool_error
+        assert:
+          - equal:
+              path: $.result.isError
+              value: true
+          - contains:
+              path: $.result.content[*].text
+              value: "-allow-human-verification"

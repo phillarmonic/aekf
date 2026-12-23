@@ -1,0 +1,8 @@
+@aekf|1
+E|e1|g1|not-a-time|weird|Goal here
+C|c1|e1|o9|Some claim|1.4|current
+C|c1|e1|o1|Duplicate id claim|0.5|current
+Z|z1|e1|unknown type record
+Q|q9|e1|missing status field
+O|o1|e1|a1|f1|text here|bogus-at
+O|o2|e1|a1|f1|text here|sev=urgent

@@ -1,0 +1,148 @@
+# AEKF
+
+> Agent memory that knows when it's stale. AEKF is an append-only format and Go toolset for coding agents: record what was explored, link claims to source files with SHA-256 fingerprints and optional Git pins, and flag stale notes before reuse.
+
+Source and full docs: https://github.com/phillarmonic/aekf and https://phillarmonic.github.io/aekf/
+
+You are setting AEKF up for the person you work with. Read the project instructions and keep memory inside the directory they name. Ask before changing files they did not mention.
+
+## Check
+
+Run `go version`. AEKF requires Go 1.27 or newer, the floor declared in `go.mod`. Check whether `aekf` and `aekf-mcp` are already on `PATH` with `command -v aekf aekf-mcp`; when both resolve, skip to Set up.
+
+## Install
+
+The first public release is pending, so install from a checkout:
+
+```sh
+git clone https://github.com/phillarmonic/aekf.git
+cd aekf
+go install ./cmd/aekf ./cmd/aekf-mcp
+```
+
+Make sure `$(go env GOPATH)/bin` is on `PATH`, then check `aekf --help` and `command -v aekf-mcp`. Once the module is tagged, the same binaries install with:
+
+```sh
+go install github.com/phillarmonic/aekf/cmd/aekf@latest
+go install github.com/phillarmonic/aekf/cmd/aekf-mcp@latest
+```
+
+You also need `shasum` (macOS) or `sha256sum` (Linux) to fingerprint cited files.
+
+## Set up
+
+Choose a memory root: the directory `aekf-mcp -root` is confined to, holding the journals and the files they cite. In a project, the project root works; for the walkthrough below, make an empty scratch directory and use its absolute path.
+
+Add these rules to the project instructions the coding agent reads, such as `AGENTS.md`:
+
+```text
+Before exploring code or files for a question, query AEKF memory first: call the `memory_query` MCP tool (or `aekf query` / `memory_render`) for prior explorations and claims. Treat stale, disputed, and unverified claims as unsafe to reuse.
+Append new observations, actions, and claims to your own per-agent journal; never rewrite an existing line. Corrections append new superseding records.
+Never record a human verification on a person's behalf. A `human:` `verifies` edge needs the named person's actual review, and `aekf-mcp` refuses it unless started with `-allow-human-verification`.
+```
+
+Point the MCP client at the server. Run `command -v aekf-mcp` for the command path and use the memory root's absolute path for `-root`:
+
+```json
+{
+  "mcpServers": {
+    "aekf": {
+      "command": "/absolute/path/to/aekf-mcp",
+      "args": ["-root", "/absolute/path/to/memory-root"]
+    }
+  }
+}
+```
+
+Restart the client after changing its configuration.
+
+In the memory root, create `cache.go` with this content:
+
+```go
+package demo
+
+import "time"
+
+// CacheTTL is how long cache entries stay fresh.
+const CacheTTL = 5 * time.Minute
+```
+
+Create `memory/` and save this complete minimal valid journal as `memory/g1.aekf`:
+
+```aekf
+@aekf|2
+@journal|g1
+@def|agent|g1|setup
+
+@def|source|src1|repository
+@subject|demo|v1|repo://example/quickstart
+@fingerprint|demo|cache.go|sha256:34eb4abf28e87bfb3cc8dd9a36b9e68b1b1e44690c98375a3d7f2788b6619be1
+
+E|g1.e1|g1|20261223T120000Z|done|Check the cache timeout
+A|g1.a1|g1.e1|inspect|src1|cache.go|done
+O|g1.o1|g1.e1|g1.a1|loc:cache.go#L6|The cache TTL is five minutes
+C|g1.c1|g1.e1|g1.o1|Cache entries expire after five minutes|0.95|current
+```
+
+The `@fingerprint` value is the SHA-256 of the `cache.go` content above. For every other file you cite, run `shasum -a 256 FILE` (macOS) or `sha256sum FILE` (Linux) and record that digest in `@fingerprint`. The file path in `@fingerprint` is relative to the memory root.
+
+## Use
+
+- Query before exploring. Call `memory_query` with a path, symbol, entity, or question. Empty hits mean not previously explored; stale hits mean explored but not fresh, so re-check the source. `memory_render` builds a lean context pack.
+- Append what you learn to your own journal with `memory_append`: an exploration `E`, actions `A`, observations `O` with `loc:PATH` and a fingerprint, claims `C` with evidence, decisions `D`, next actions `N`, or other record types. Keep historical lines unchanged and append corrections with `supersedes`.
+- Inspect freshness and trust with `memory_stale`. Merge journals into a new snapshot file with `memory_merge`; the input journals stay untouched.
+- From the CLI: `aekf lint FILE`, `aekf stale -C ROOT FILE`, `aekf index build -db DB FILE...`, `aekf query -db DB FILE...`, `aekf render FILE`, `aekf journal new PATH -agent NAME`, and `aekf export okf` / `aekf import okf`. See the CLI, format, MCP server, and OKF pages in Docs.
+
+## Verify
+
+From the memory root:
+
+```sh
+aekf lint memory/g1.aekf
+aekf stale -C . memory/g1.aekf
+```
+
+`aekf lint` prints `memory/g1.aekf: ok`. `aekf stale` prints `(no stale records)` and `Fresh claims: g1.c1`.
+
+Now change `5 * time.Minute` in `cache.go` to `15 * time.Minute` and run `aekf stale -C . memory/g1.aekf` again. The report names `[demo] cache.go (hash mismatch)` and marks `g1.c1` stale with `C propagated via g1.o1: cache.go hash mismatch`. `aekf lint memory/g1.aekf` still passes because freshness is computed on read.
+
+After restarting the MCP client, ask it to call `memory_query` with `{"documents":["memory/g1.aekf"]}`. It reports the exploration as explored, `g1.c1` as fresh (until the edit above), and trust as `unverified`. If the server does not start, run `command -v aekf-mcp` and put that absolute path in `command`.
+
+## Limits
+
+- **Unauthenticated actors.** Trust tiers are advisory read-time labels from declarations in the file; there are no signatures, identity checks, or access rights. Anyone who can edit the file can claim an actor. `human-reviewed` requires an eligible independent `verifies` edge from a `human:` actor that is a declared actor, not stale, and not from the future; teams and processes never reach it. Never write `human:` verification on a person's behalf.
+- **File-level staleness.** Freshness comes from Git diffs and SHA-256 file fingerprints, not semantic analysis. A comment-only or formatting edit marks every claim citing that file stale. A citation without `@fingerprint` cannot be detected outside a Git work tree. A shallow clone missing a pinned revision makes `aekf stale` exit 1 until history is fetched. External URLs, `repo://` URIs, scope descriptors, directories, and generated artifacts are kept as pointers, not hashed.
+- **Measured accuracy.** On the 35-label hand-labelled corpus, `aekf stale` detected 5 of 6 expected-stale claims and wrongly flagged 5 expected-fresh claims as stale, all after comment-only edits; 24 of 29 expected-fresh labels stayed fresh. That is the current measurement, not a guarantee for every repository. See the Performance and Limitations pages.
+- **Single implementation and release status.** AEKF/2 has one Go implementation in this repository, no second independent implementation, no external conformance suite, and no foundation or standards body. The first public release is pending.
+- **Local tool, not a service.** Everything runs over files and an optional SQLite catalog. There is no hosted service. Embeddings call an OpenAI-compatible endpoint or a deterministic mock; semantic ranking is brute force until a live catalog routinely exceeds about 10,000 vectors or p95 ranking exceeds 50 ms.
+- **Readability and interchange.** Raw journals are built for appending and diffing, not prose; use `aekf render` or OKF export for readers. OKF export drops exploration and action history, questions, standalone hypotheses and decisions, summaries, next actions, custom record types, digests, file bytes, snapshot provenance, fingerprints, and per-agent journal history. Import reports dropped credibility fields, computation contracts, untyped links, skipped statuses, and repaired identifiers. See the Limitations and AEKF vs OKF pages.
+- **Not a replacement for source or Git history.** AEKF stores claims and evidence pointers; the code and Git history remain the source of truth. Existing lines are append-only; merge and compaction write new documents.
+
+## Docs
+
+- [Home](https://phillarmonic.github.io/aekf/): overview, evidence, and when to use AEKF.
+- [Get started](https://phillarmonic.github.io/aekf/get-started/): install, run the demo, create a journal, check staleness, and connect the MCP server.
+- [AEKF vs OKF](https://phillarmonic.github.io/aekf/vs-okf/): compare AEKF with Open Knowledge Format v0.3 and when to use each alone or together.
+- [Examples](https://phillarmonic.github.io/aekf/examples/): checked-in explorations, the two-agent memory loop, and the staleness demo.
+- [Publish to OKF](https://phillarmonic.github.io/aekf/guides/publish-to-okf/): export live observations and claims as a deterministic OKF v0.3 bundle.
+- [Import from OKF](https://phillarmonic.github.io/aekf/guides/import-okf/): import an OKF bundle into a new journal with provenance and a loss report.
+- [Encoding](https://phillarmonic.github.io/aekf/format/encoding/): escaped fields and identifiers that AEKF readers can resolve.
+- [Directives](https://phillarmonic.github.io/aekf/format/directives/): agents, schemas, journal metadata, subjects, and fingerprints.
+- [Records](https://phillarmonic.github.io/aekf/format/records/): record fields, statuses, and optional trailing metadata.
+- [References](https://phillarmonic.github.io/aekf/format/references/): record citations, locations, symbols, and terse actions.
+- [Validation](https://phillarmonic.github.io/aekf/format/validation/): record validity, journal constraints, and snapshot integrity.
+- [Staleness and trust](https://phillarmonic.github.io/aekf/format/staleness/): how file changes propagate through evidence and how labels are computed.
+- [Trust and verification](https://phillarmonic.github.io/aekf/format/trust/): actors, independent `verifies` relations, and trust tiers.
+- [Journals and merge](https://phillarmonic.github.io/aekf/format/journals/): append to per-agent journals and combine them into snapshots.
+- [CLI](https://phillarmonic.github.io/aekf/cli/): every command, flag, and exit behaviour.
+- [Go library](https://phillarmonic.github.io/aekf/library/): parse, validate, and query AEKF documents from Go.
+- [SQLite index](https://phillarmonic.github.io/aekf/sqlite-index/): build the derived catalog and look up records, citations, and freshness.
+- [Embeddings](https://phillarmonic.github.io/aekf/embeddings/): populate embeddings and rank records by similarity.
+- [MCP server](https://phillarmonic.github.io/aekf/mcp/): flags, the five tools, poisoning guards, and the human-verification guard.
+- [Performance](https://phillarmonic.github.io/aekf/performance/): measured catalog speed, staleness accuracy, and token costs.
+- [Limitations](https://phillarmonic.github.io/aekf/limitations/): unauthenticated actors, file-level staleness, false positives, and import losses.
+- [Glossary](https://phillarmonic.github.io/aekf/glossary/): definitions for record types, directives, and freshness terms.
+- [Automation](https://phillarmonic.github.io/aekf/automation/): project checks, documentation build, and repository layout.
+- [Changelog](https://phillarmonic.github.io/aekf/changelog/): changes to AEKF's public module, docs, and tools.
+- [Verification, expiry and OKF](https://phillarmonic.github.io/aekf/adr/0001-verification-expiry-okf/): design record for expiring claims, independent verification, and OKF interchange.
+- [Working on AEKF](https://phillarmonic.github.io/aekf/workflow/): build and test AEKF and update its format and tool documentation.

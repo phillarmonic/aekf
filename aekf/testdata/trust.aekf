@@ -1,0 +1,19 @@
+@aekf|1
+@def|agent|g1|agent/writer
+@def|agent|g2|human:maya
+@def|agent|g3|process:nightly
+@def|agent|g4|team:release
+@def|source|src1|repository
+E|e1|g1|20261222T100000Z|open|Review release claims
+A|a1|e1|inspect|src1|auth/session.go|done|20261222T100100Z
+O|o1|e1|a1|loc:auth/session.go#L1|Token rotation is not atomic|20261222T100500Z
+C|c1|e1|o1|Release rotation needs a human review|0.9|current|20261222T101000Z
+C|c2|e1|o1|Nightly process confirmed rotation|0.9|current|20261222T101000Z
+C|c3|e1|o1|Writer confirmed own claim|0.9|current|20261222T101000Z
+R|r1|g3|verifies|c1||20261222T103000Z
+R|r2|g2|verifies|c1||at=20261222T110000Z
+R|r3|g1|verifies|c1||20261222T111000Z
+R|r4|g2|verifies|c1||20261223T010000Z
+R|r5|g4|verifies|c2||20261222T103000Z
+R|r6|g3|verifies|c2||20261222T104500Z
+R|r7|g1|verifies|c3||20261222T103000Z

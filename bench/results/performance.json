@@ -1,0 +1,115 @@
+{
+  "setup": {
+    "command": "go test -short -run NONE -bench . -benchmem -benchtime 3x ./aekf/index/... ./aekf/embed/...",
+    "benchtime": "3x",
+    "description": "Catalogs are synthetic in-memory SQLite indexes of n claim records (plus one observation); the committed result run uses the -short sizes of 1,000 and 10,000. Semantic ranking uses 8-dimensional mock vectors stored unit-length and scored with a once-normalized query dot product."
+  },
+  "groups": [
+    {
+      "key": "query_structural",
+      "label": "Structural query (`SkipFresh`)",
+      "parameter": "`n` claims",
+      "description": "Structural filter over claim records with freshness skipped.",
+      "rows": [
+        {
+          "n": 1000,
+          "ns_per_op": 12083972,
+          "ms_per_op": 12.083972,
+          "bytes_per_op": 2351330,
+          "allocs_per_op": 29699
+        },
+        {
+          "n": 10000,
+          "ns_per_op": 58058125,
+          "ms_per_op": 58.058125,
+          "bytes_per_op": 26473725,
+          "allocs_per_op": 299835
+        }
+      ]
+    },
+    {
+      "key": "freshness_cache_hit",
+      "label": "Freshness cache hit",
+      "parameter": "`n` claims",
+      "description": "Same query with fingerprint staleness and a warm cache (no parse, no git diff).",
+      "rows": [
+        {
+          "n": 1000,
+          "ns_per_op": 35533944,
+          "ms_per_op": 35.533944,
+          "bytes_per_op": 2686285,
+          "allocs_per_op": 30937
+        },
+        {
+          "n": 10000,
+          "ns_per_op": 80706847,
+          "ms_per_op": 80.706847,
+          "bytes_per_op": 28638298,
+          "allocs_per_op": 310146
+        }
+      ]
+    },
+    {
+      "key": "freshness_cache_miss",
+      "label": "Freshness cache miss",
+      "parameter": "`n` claims",
+      "description": "Invalidates the row, then re-parses and re-evaluates the whole document.",
+      "rows": [
+        {
+          "n": 1000,
+          "ns_per_op": 64733597,
+          "ms_per_op": 64.733597,
+          "bytes_per_op": 5795586,
+          "allocs_per_op": 59114
+        },
+        {
+          "n": 10000,
+          "ns_per_op": 333661778,
+          "ms_per_op": 333.661778,
+          "bytes_per_op": 59754069,
+          "allocs_per_op": 590364
+        }
+      ]
+    },
+    {
+      "key": "semantic_rank",
+      "label": "Semantic rank (top 20)",
+      "parameter": "`n` vectors",
+      "description": "Structural filter on type C, then brute-force rank of unit vectors.",
+      "rows": [
+        {
+          "n": 1000,
+          "ns_per_op": 12878833,
+          "ms_per_op": 12.878833,
+          "bytes_per_op": 3855498,
+          "allocs_per_op": 50751
+        },
+        {
+          "n": 10000,
+          "ns_per_op": 135779875,
+          "ms_per_op": 135.779875,
+          "bytes_per_op": 42956930,
+          "allocs_per_op": 509948
+        }
+      ]
+    }
+  ],
+  "kind": "go-benchmarks",
+  "corpus": "synthetic in-memory SQLite catalogs in aekf/index and aekf/embed benchmark tests",
+  "corpus_commit": "2682c7b58466120fd56544270969c1d0d91186c1",
+  "measured_at": "2026-12-23T00:16:13Z",
+  "go_version": "go1.27.5",
+  "machine": {
+    "hostname": "darwinian-capybara",
+    "os": "darwin",
+    "arch": "arm64",
+    "cpu_model": "Apple M4",
+    "cpus": 10
+  },
+  "schema_version": 1,
+  "repetitions": 3,
+  "ann_threshold": {
+    "vectors": 10000,
+    "p95_ms": 50
+  }
+}
